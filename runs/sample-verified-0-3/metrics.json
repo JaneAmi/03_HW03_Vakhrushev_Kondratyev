@@ -1,0 +1,16 @@
+{
+  "run_id": "sample-verified-0-3",
+  "model": "nebius/moonshotai/Kimi-K2.6",
+  "subset": "verified",
+  "split": "test",
+  "num_predictions": 3,
+  "total_instances": 500,
+  "submitted_instances": 3,
+  "completed_instances": 3,
+  "resolved_instances": 1,
+  "unresolved_instances": 2,
+  "empty_patch_instances": 0,
+  "error_instances": 0,
+  "summary_file": "nebius__moonshotai__Kimi-K2.6.sample-verified-0-3.json",
+  "resolved_rate": 0.3333
+}

@@ -1,0 +1,21 @@
+__pycache__
+.ruff_cache
+.venv
+.env
+
+# Local scratch outputs from the starter scripts
+/trajectories/
+/trajectory.json
+/logs/
+
+# Upstream reference repos (cloned for debugging only)
+mini-swe-agent/
+SWE-bench/
+
+# MLflow local file store (created when MLFLOW_TRACKING_URI is unset)
+/mlruns/
+
+# Pipeline run artifacts: ignore everything except the committed sample run,
+# which demonstrates the runs/<run-id>/ structure.
+/runs/*
+!/runs/sample-verified-0-3/

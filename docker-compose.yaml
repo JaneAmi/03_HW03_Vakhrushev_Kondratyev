@@ -1,0 +1,110 @@
+# Docker Compose deployment for the evaluation pipeline.
+#
+# Two deployment profiles:
+#
+#   1) Default (MLflow only) -- the reliable, recommended path:
+#        docker compose up -d
+#      Brings up an MLflow tracking server on :5000 backed by Postgres.
+#      Run Airflow on the *host* with `bash run-airflow-standalone.sh` so the
+#      agent + SWE-bench eval steps can use the host Docker daemon directly
+#      (both spawn per-instance eval containers). The DAG logs to this MLflow via
+#      MLFLOW_TRACKING_URI=http://localhost:5000.
+#
+#   2) Full stack (adds Airflow):
+#        docker compose --profile airflow up -d --build
+#      Also runs Airflow (LocalExecutor) from a uv-provisioned image, with the
+#      host Docker socket mounted so the DAG's subprocess steps reach the daemon.
+#
+# Ports:  MLflow http://localhost:5000   Airflow http://localhost:8080 (admin/admin)
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: docker/airflow.Dockerfile
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__DAGS_FOLDER: /opt/project/dags
+    AIRFLOW__CORE__FERNET_KEY: ""
+    AIRFLOW__API_AUTH__JWT_SECRET: "change-me-in-prod"
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    MLFLOW_EXPERIMENT_NAME: swe-bench-agent-eval
+    RUNS_ROOT: /opt/project/runs
+    NEBIUS_API_KEY: ${NEBIUS_API_KEY:-}
+    MSWEA_COST_TRACKING: ignore_errors
+  volumes:
+    - .:/opt/project
+    - /var/run/docker.sock:/var/run/docker.sock
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    profiles: ["airflow"]
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  # ---- MLflow tracking server (default profile) ----
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    command: >
+      mlflow server
+        --host 0.0.0.0 --port 5000
+        --backend-store-uri sqlite:////mlflow/mlflow.db
+        --artifacts-destination /mlflow/artifacts
+        --serve-artifacts
+    volumes:
+      - mlflow-data:/mlflow
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      retries: 6
+
+  # ---- Airflow (only with `--profile airflow`) ----
+  airflow-init:
+    <<: *airflow-common
+    profiles: ["airflow"]
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create --username admin --password admin \
+          --firstname admin --lastname admin --role Admin --email admin@example.com || true
+    restart: "no"
+
+  airflow-apiserver:
+    <<: *airflow-common
+    profiles: ["airflow"]
+    command: standalone
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 15s
+      retries: 6
+
+volumes:
+  postgres-db:
+  mlflow-data:

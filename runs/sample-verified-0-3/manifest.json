@@ -1,0 +1,71 @@
+{
+  "run_id": "sample-verified-0-3",
+  "generated_at": "2026-07-03T13:18:00.686279+00:00",
+  "config": {
+    "run_id": "sample-verified-0-3",
+    "split": "test",
+    "subset": "verified",
+    "workers": 5,
+    "model": "nebius/moonshotai/Kimi-K2.6",
+    "model_slug": "nebius__moonshotai__Kimi-K2.6",
+    "task_slice": "0:3",
+    "cost_limit": 0,
+    "dataset_name": "princeton-nlp/SWE-bench_Verified",
+    "agent_config": null,
+    "created_at": "2026-07-03T13:18:00.675050+00:00"
+  },
+  "metrics": {
+    "run_id": "sample-verified-0-3",
+    "model": "nebius/moonshotai/Kimi-K2.6",
+    "subset": "verified",
+    "split": "test",
+    "num_predictions": 3,
+    "total_instances": 500,
+    "submitted_instances": 3,
+    "completed_instances": 3,
+    "resolved_instances": 1,
+    "unresolved_instances": 2,
+    "empty_patch_instances": 0,
+    "error_instances": 0,
+    "summary_file": "nebius__moonshotai__Kimi-K2.6.sample-verified-0-3.json",
+    "resolved_rate": 0.3333
+  },
+  "artifacts": {
+    "config": "config.json",
+    "metrics": "metrics.json",
+    "predictions": "run-agent/preds.json",
+    "trajectories_dir": "run-agent",
+    "num_trajectories": 3,
+    "agent_log": "run-agent/minisweagent.log",
+    "eval_dir": "run-eval",
+    "eval_summary": "run-eval/nebius__moonshotai__Kimi-K2.6.sample-verified-0-3.json",
+    "eval_logs_dir": "run-eval/logs"
+  },
+  "storage": {
+    "local": "/Users/evgenia_k/nebius_ai_perf_eng/03_MLOps/hw3/runs/sample-verified-0-3",
+    "remote": null
+  },
+  "instances": [
+    {
+      "instance_id": "astropy__astropy-12907",
+      "has_patch": true,
+      "resolved": true,
+      "trajectory": "run-agent/astropy__astropy-12907/astropy__astropy-12907.traj.json",
+      "report": "run-eval/logs/run_evaluation/sample-verified-0-3/nebius__moonshotai__Kimi-K2.6/astropy__astropy-12907/report.json"
+    },
+    {
+      "instance_id": "astropy__astropy-13033",
+      "has_patch": true,
+      "resolved": false,
+      "trajectory": "run-agent/astropy__astropy-13033/astropy__astropy-13033.traj.json",
+      "report": "run-eval/logs/run_evaluation/sample-verified-0-3/nebius__moonshotai__Kimi-K2.6/astropy__astropy-13033/report.json"
+    },
+    {
+      "instance_id": "astropy__astropy-13236",
+      "has_patch": true,
+      "resolved": false,
+      "trajectory": "run-agent/astropy__astropy-13236/astropy__astropy-13236.traj.json",
+      "report": "run-eval/logs/run_evaluation/sample-verified-0-3/nebius__moonshotai__Kimi-K2.6/astropy__astropy-13236/report.json"
+    }
+  ]
+}
